@@ -1,0 +1,62 @@
+# akr_spawn
+
+[Türkçe](README.md) · **English**
+
+Bigrise Technologies · FiveM / QBox · [akr_multicharacter](https://github.com/akrturkiye/akr_multicharacter)
+
+A Turkish spawn selector that displays the character's last position, fixed destinations and owned properties on the GTA V in-game map. The server rechecks character ownership and property access when the player confirms.
+
+## Installation
+
+1. Enable OneSync. Install `ox_lib`, `oxmysql`, `qbx_core`, `qbx_properties` and `illenium-appearance` from the [manifest](fxmanifest.lua) along with their dependencies. If the `players`, `playerskins` and `properties` tables exist, no additional SQL is required. The NUI runs without a build step.
+2. Extract the resource into `resources/[AKR]/akr_spawn/` with `fxmanifest.lua` directly inside it. Remove the `-main` suffix from the folder name.
+3. Complete the [akr_multicharacter installation](https://github.com/akrturkiye/akr_multicharacter/blob/main/README.en.md), including the two QBox guards documented there. A character resource must initiate login. Starting `akr_spawn` alone does not open the selector.
+4. Disable `qbx_spawn` and competing spawn menus. Keep FiveM's `spawnmanager` enabled. Place these entries after the dependencies in `server.cfg`. Skip them if `ensure [AKR]` already starts both resources.
+
+```cfg
+ensure akr_spawn
+ensure akr_multicharacter
+```
+
+Fully restart the server after modifying QBox files.
+
+## Destinations
+
+Edit `spawns` in [config.lua](config.lua). Each entry has a display label and `vec4(x, y, z, heading)`. This example defines two fixed destinations.
+
+```lua
+return {
+    spawns = {
+        { label = 'Legion Square', coords = vec4(195.17, -933.77, 29.7, 144.5) },
+        { label = 'Paleto Bay', coords = vec4(80.35, 6424.12, 31.67, 45.5) },
+    }
+}
+```
+
+The resource reads settings on startup. The list starts with a valid last position, followed by fixed points in configuration order and the character's properties. A last position inside a property requires current ownership or key access. If the list is empty, the selector falls back to `defaultSpawn` in `qbx_core/config/shared.lua`.
+
+## Controls
+
+The first valid destination is selected each time. Click a row or use **↑ / ↓** to move the marker. Press **Enter** or **Burada doğ** to confirm. Press **Esc** or **Geri** to return to the character screen. New characters skip the map and go directly to apartment selection.
+
+## Character integration
+
+| Side | Call | Result |
+| --- | --- | --- |
+| Server | `exports.akr_spawn:GetLocations(source, citizenId)` | Checks the license and returns `markers` on success. |
+| Client | `exports.akr_spawn:OpenSelector(markers, brand)` | Returns `true` when the map opens. |
+| Server | `exports.akr_spawn:ResolveDestination(source, citizenId, key)` | Rebuilds the options and returns `destination` and `resumeEditor` for a valid choice. |
+| Client | `exports.akr_spawn:Spawn(result, citizenId)` | Closes the map and enters the world after successful login. A true `result.created` starts apartment selection. |
+| Client | `exports.akr_spawn:CloseSelector()` | Closes the map and releases NUI focus. |
+
+The local `akr_spawn:client:selected` event passes the chosen `key`. Going back emits `akr_spawn:client:cancelled`. Both server responses include `ok` and provide `error` on failure.
+
+The character resource manages session locking, request limits and QBox login. Use the server's player `source`. Accept only a destination key from the client and validate it using `ResolveDestination` before login. On failure, close the map and return to character selection.
+
+## Verification
+
+The [integration tests](https://github.com/akrturkiye/akr_multicharacter/tree/main/tests) exercise both resources. In FiveM, switch between two characters with different properties. Check map highlighting, cancellation, a last location with revoked key access and actual property entry.
+
+## License
+
+Code and documentation are licensed under [MIT](LICENSE). © 2026 Bigrise Technologies. The Kartal Studio V logo (`logo.png`) is excluded from this license.

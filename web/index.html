@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://akr_spawn; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <title>Doğma yeri</title>
+</head>
+<body hidden>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  </svg>
+  <header><img src="../logo.png" alt=""><strong id="brand">Kartal Studio V</strong></header>
+  <main>
+    <section id="map">
+      <div class="heading"><h1>Doğma yeri</h1><span id="locationCount"></span></div>
+      <div id="places" aria-label="Haritadaki konumlar"></div>
+      <div class="actions">
+        <button id="return" class="back">Geri</button>
+        <button id="spawn" class="primary">Burada doğ</button>
+      </div>
+      <small>↑ ↓ Konum seç &nbsp; · &nbsp; Enter ile onayla</small>
+    </section>
+    <div id="notice" role="alert"></div>
+  </main>
+  <template id="slot">
+    <button class="row">
+      <svg><use href="#pin"/></svg>
+      <span><strong></strong><small></small></span>
+      <svg class="arrow"><use href="#chevron"/></svg>
+    </button>
+  </template>
+</body>
+</html>
