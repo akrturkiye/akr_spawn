@@ -20,31 +20,26 @@ body {
     user-select: none;
     isolation: isolate;
 }
-body::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(90deg, #040d20fa, #05122ae0 25%, transparent 37%);
-}
 .symbols { position: absolute; width: 0; height: 0; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; width: 1.25rem; height: 1.25rem; flex: none; }
 header, .heading, .actions, button { display: flex; align-items: center; }
-header { position: absolute; left: var(--margin); top: 6vh; gap: .75rem; font: 600 1.26rem Bahnschrift, "Segoe UI", sans-serif; letter-spacing: -.025em; }
-header img { width: 2.7rem; height: 2.7rem; }
+header { gap: .58rem; font-size: .97rem; margin-bottom: .85rem; }
+header strong { font-weight: 600; }
+header img { width: 1.95rem; height: 1.95rem; }
 main {
     position: absolute;
-    top: 15vh;
-    bottom: 5vh;
+    top: 0;
+    bottom: 0;
     left: var(--margin);
-    width: min(24.5rem, 29vw);
-    display: flex;
-    flex-direction: column;
-    justify-content: safe center;
+    width: min(24.5rem, 31vw);
+    height: fit-content;
+    max-height: 93vh;
     overflow: auto;
-    padding: .35rem;
-    margin-left: -.35rem;
+    padding: 1.5rem;
+    margin: auto 0;
+    background: #101824f7;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
 }
 ::-webkit-scrollbar { width: .24rem; }
 ::-webkit-scrollbar-thumb { background: #6a8dba80; border-radius: 1rem; }
@@ -89,7 +84,7 @@ small { color: var(--muted); }
 .row small { color: var(--muted); font-size: .86rem; margin-top: .08rem; font-weight: 500; }
 .arrow { margin-left: auto; width: 1rem; opacity: .55; }
 .row[aria-pressed=true], .row[aria-pressed=true]:hover:not(:disabled) {
-    background: linear-gradient(112deg, #0878fc, #084be4 54%, #0635af);
+    background: #132f54;
     border-color: #65cdffbc;
 }
 .row[aria-pressed=true] small { color: #e0edff; }
@@ -101,8 +96,10 @@ small { color: var(--muted); }
 #notice:not(:empty) { margin-top: .85rem; color: #ffbbc2; font-size: .94rem; }
 @media (max-height: 810px) {
     :root { font-size: max(12px, 1.84vh); }
-    header { top: 4vh; }
-    main { top: 12vh; bottom: 3vh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    main { animation: reveal .36s cubic-bezier(.2,.8,.2,1) backwards; }
+    @keyframes reveal { from { opacity: 0; transform: translateX(-1.6rem); } }
 }
 @media (prefers-reduced-motion: reduce) {
     button { transition: none; }

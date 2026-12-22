@@ -4,7 +4,7 @@
 
 Bigrise Technologies · FiveM / QBox · [akr_multicharacter](https://github.com/akrturkiye/akr_multicharacter/blob/main/README.tr.md)
 
-GTA V'in oyun içi haritasında son konumu, sabit doğma noktalarını ve karakterin mülklerini gösteren Türkçe seçim ekranı. Sunucu, seçimi onaylarken karakter sahipliğini ve mülk erişimini tekrar kontrol eder.
+GTA V'in oyun içi haritasında son konumu, sabit doğma noktalarını ve karakterin mülklerini gösteren Türkçe ve İngilizce seçim ekranı. Sunucu, seçimi onaylarken karakter sahipliğini ve mülk erişimini tekrar kontrol eder.
 
 ## akr_multicharacter için QBox sunucu korumaları
 
@@ -28,6 +28,23 @@ ensure akr_multicharacter
 ```
 
 QBox dosyalarını değiştirdiyseniz sunucuyu tamamen yeniden başlatın.
+
+## Arayüz dili
+
+`akr_multicharacter` ve `akr_spawn` aynı `akr_locale` ayarını kullanır. Ayar yoksa veya desteklenmeyen bir değer girilirse **iki ekran da varsayılan olarak İngilizce açılır**. Bu durumda `qb_locale` Türkçe olsa bile AKR İngilizce kalır.
+
+`server.cfg` dosyasına `ensure [AKR]` veya ayrı AKR başlatma satırlarından önce aşağıdaki satırlardan birini ekleyin. Ayarın oyunculara iletilmesi için `setr` kullanın.
+
+| Dil | `server.cfg` satırı |
+| --- | --- |
+| İngilizce (varsayılan) | `setr akr_locale "en"` |
+| Türkçe | `setr akr_locale "tr"` |
+
+Bu kaynağın metinlerini [locales/en.json](locales/en.json) veya [locales/tr.json](locales/tr.json) dosyasından düzenleyin. JSON anahtarlarını koruyun. Eksik çeviriler için İngilizce karşılıklar kullanılır. Yeni bir dil eklemek için her iki kaynakta da `en.json` dosyasını kopyalayın, dosya adı olarak iki harfli dil kodunu kullanın ve `akr_locale` değerini bu koda ayarlayın.
+
+Değişiklikten sonra sunucuyu yeniden başlatın. Daire seçimi ve görünüm düzenleme dahil diğer kaynaklar kendi dil ayarlarını kullanır.
+
+[config.lua](config.lua) dosyasındaki konum adları ve veritabanındaki mülk adları olduğu gibi gösterilir.
 
 ## Doğma noktaları
 

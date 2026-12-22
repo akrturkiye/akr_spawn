@@ -1,0 +1,17 @@
+{
+    "ui": {
+        "title": "Doğma yeri",
+        "places": "Haritadaki konumlar",
+        "back": "Geri",
+        "spawn": "Burada doğ",
+        "controls": "↑ ↓ Konum seç   ·   Enter ile onayla",
+        "last": "Son ayrıldığın yer",
+        "property": "Mülkün",
+        "city": "Şehir noktası",
+        "error": "Konum seçimi tamamlanamadı. Tekrar dene."
+    },
+    "destinations": {
+        "last": "Son konum",
+        "start": "Başlangıç noktası"
+    }
+}

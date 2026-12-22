@@ -1,4 +1,5 @@
 local points = require 'config'.spawns
+local destinations = require 'language'.destinations
 local fallback = require '@qbx_core.config.shared'.defaultSpawn
 
 -- Resolve the final coordinates on the server, including on confirmation. A key
@@ -58,7 +59,7 @@ local function options(src, id, selected)
         last = lastHouse
     end
     if last then
-        choices[1] = { key = 'last', label = 'Son konum', coords = last, propertyId = lastProperty }
+        choices[1] = { key = 'last', label = destinations.last, coords = last, propertyId = lastProperty }
     end
     for i = 1, #points do
         local pos = coords(points[i].coords)
@@ -68,7 +69,7 @@ local function options(src, id, selected)
     end
     for i = 1, #owned do choices[#choices+1] = owned[i] end
     if #choices == 0 then
-        choices[1] = { key = 'default', label = 'Başlangıç noktası', coords = coords(fallback) }
+        choices[1] = { key = 'default', label = destinations.start, coords = coords(fallback) }
     end
 
     if selected == nil then

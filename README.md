@@ -4,7 +4,7 @@
 
 Bigrise Technologies · FiveM / QBox · [akr_multicharacter](https://github.com/akrturkiye/akr_multicharacter)
 
-A Turkish spawn selector that displays the character's last position, fixed destinations and owned properties on the GTA V in-game map. The server rechecks character ownership and property access when the player confirms.
+An English and Turkish spawn selector that displays the character's last position, fixed destinations and owned properties on the GTA V in-game map. The server rechecks character ownership and property access when the player confirms.
 
 ## QBox server guards for akr_multicharacter
 
@@ -29,6 +29,23 @@ ensure akr_multicharacter
 
 Fully restart the server after modifying QBox files.
 
+## Interface language
+
+`akr_multicharacter` and `akr_spawn` share the `akr_locale` setting. **Both use English by default** if the setting is missing or unsupported, even when `qb_locale` is set to Turkish.
+
+Add one line to `server.cfg` before `ensure [AKR]` or the individual AKR startup entries. Use `setr` so clients receive the value.
+
+| Language | Line in `server.cfg` |
+| --- | --- |
+| English (default) | `setr akr_locale "en"` |
+| Turkish | `setr akr_locale "tr"` |
+
+Edit [locales/en.json](locales/en.json) or [locales/tr.json](locales/tr.json) in this resource to change its text. Keep the JSON keys intact. Missing translations fall back to English. To add another language, copy `en.json` in both resources, use a two-letter language code for the filenames and set `akr_locale` to that code.
+
+Restart the server after changing the setting. Other resources, including the apartment and appearance menus, keep their own language settings.
+
+The selector preserves destination labels from [config.lua](config.lua) and property names from the database.
+
 ## Destinations
 
 Edit `spawns` in [config.lua](config.lua). Each entry has a display label and `vec4(x, y, z, heading)`. This example defines two fixed destinations.
@@ -46,7 +63,7 @@ The resource reads settings on startup. The list starts with a valid last positi
 
 ## Controls
 
-The first valid destination is selected each time. Click a row or use **↑ / ↓** to move the marker. Press **Enter** or **Burada doğ** to confirm. Press **Esc** or **Geri** to return to the character screen. New characters skip the map and go directly to apartment selection.
+The first valid destination is selected each time. Click a row or use **↑ / ↓** to move the marker. Press **Enter** or **Spawn here** to confirm. Press **Esc** or **Back** to return to the character screen. New characters skip the map and go directly to apartment selection.
 
 ## Character integration
 

@@ -1,6 +1,7 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
+let ui;
 let place = 0;
 let pending = false;
 
@@ -15,7 +16,7 @@ async function post(route, data = {}) {
 function fail() {
     pending = false;
     $('map').inert = false;
-    $('notice').textContent = 'Konum seçimi tamamlanamadı. Tekrar dene.';
+    if (ui) $('notice').textContent = ui.error;
 }
 
 function choose(index) {
@@ -40,8 +41,20 @@ async function settle(back) {
     } catch { fail(); }
 }
 
+function setLocale(data) {
+    document.documentElement.lang = data.locale;
+    ui = data.ui;
+    document.title = ui.title;
+    document.querySelector('h1').textContent = ui.title;
+    $('places').setAttribute('aria-label', ui.places);
+    $('return').textContent = ui.back;
+    $('spawn').textContent = ui.spawn;
+    $('controls').textContent = ui.controls;
+}
+
 window.addEventListener('message', ({data}) => {
-    if (!['open', 'close'].includes(data?.type)) return;
+    if (data?.type === 'locale') return setLocale(data);
+    if (!ui || !['open', 'close'].includes(data?.type)) return;
     document.body.hidden = data.type === 'close';
     $('places').replaceChildren();
     pending = false;
@@ -51,8 +64,8 @@ window.addEventListener('message', ({data}) => {
     data.markers.forEach((point, index) => {
         const row = $('slot').content.firstElementChild.cloneNode(true);
         row.querySelector('strong').textContent = point.label;
-        row.querySelector('small').textContent = point.key === 'last' ? 'Son ayrıldığın yer'
-            : point.property ? 'Mülkün' : 'Şehir noktası';
+        row.querySelector('small').textContent = point.key === 'last' ? ui.last
+            : point.property ? ui.property : ui.city;
         row.onclick = () => choose(index);
         $('places').append(row);
     });
@@ -71,4 +84,4 @@ document.addEventListener('keydown', e => {
     else return;
     e.preventDefault();
 });
-post('ready').catch(() => setTimeout(() => post('ready'), 500));
+post('ready').catch(() => setTimeout(() => post('ready').catch(fail), 500));

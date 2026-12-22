@@ -1,4 +1,5 @@
 local map = require 'client.map'
+local language = require 'language'
 local session
 local spawning = false
 local unfinishedCharacter
@@ -38,6 +39,8 @@ exports('OpenSelector', function(markers, brand)
 end)
 
 RegisterNUICallback('ready', function(_, cb)
+    -- Send the dictionary once per NUI load, before replaying any pending screen.
+    SendNUIMessage({type = 'locale', locale = language.code, ui = language.ui})
     cb(true)
     if session and session.ready then SendNUIMessage(session.message) end
 end)

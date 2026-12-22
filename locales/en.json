@@ -1,0 +1,17 @@
+{
+    "ui": {
+        "title": "Spawn location",
+        "places": "Map locations",
+        "back": "Back",
+        "spawn": "Spawn here",
+        "controls": "↑ ↓ Select location   ·   Enter to confirm",
+        "last": "Where you left off",
+        "property": "Your property",
+        "city": "City location",
+        "error": "Could not select a location. Try again."
+    },
+    "destinations": {
+        "last": "Last location",
+        "start": "Starting point"
+    }
+}
