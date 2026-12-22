@@ -1,28 +1,37 @@
 # akr_spawn
 
-**Türkçe** · [English](README.en.md)
+**English** · [Türkçe okumak için tıklayın](README.tr.md)
 
 Bigrise Technologies · FiveM / QBox · [akr_multicharacter](https://github.com/akrturkiye/akr_multicharacter)
 
-GTA V'in oyun içi haritasında son konumu, sabit doğma noktalarını ve karakterin mülklerini gösteren Türkçe seçim ekranı. Sunucu, seçimi onaylarken karakter sahipliğini ve mülk erişimini tekrar kontrol eder.
+A Turkish spawn selector that displays the character's last position, fixed destinations and owned properties on the GTA V in-game map. The server rechecks character ownership and property access when the player confirms.
 
-## Kurulum
+## QBox server guards for akr_multicharacter
 
-1. OneSync'i etkinleştirin. [Manifestteki](fxmanifest.lua) `ox_lib`, `oxmysql`, `qbx_core`, `qbx_properties` ve `illenium-appearance` kaynaklarını ve bağımlılıklarını kurun. `players`, `playerskins` ve `properties` tabloları mevcutsa ek SQL gerekmez. NUI derleme gerektirmez.
-2. Kaynağı `resources/[AKR]/akr_spawn/` dizinine çıkarın. `fxmanifest.lua` doğrudan bu dizinde olmalıdır. Klasör adında `-main` ekini bırakmayın.
-3. [akr_multicharacter kurulumunu](https://github.com/akrturkiye/akr_multicharacter#readme) tamamlayın. İki QBox koruması o depoda açıklanmıştır. `akr_spawn` karakter girişini başlatan bir kaynakla birlikte çalışır. Tek başına başlatıldığında seçim ekranı otomatik açılmaz.
-4. `qbx_spawn` ve aynı anda açılabilecek diğer doğma menülerini devre dışı bırakın. FiveM'in `spawnmanager` kaynağı açık kalmalıdır. `server.cfg` içinde bağımlılıklardan sonra aşağıdaki sırayı kullanın. Zaten `ensure [AKR]` kullanıyorsanız bu iki satırı ayrıca eklemeyin.
+When using `akr_spawn` with `akr_multicharacter`, apply both guards in `qbx_core` once per server. In QBox 1.24.1, `characters.useExternalCharacters = true` hides the built-in menu while its server handlers remain available to clients.
+
+1. **`qbx_core/server/character.lua`** skips registration of the built-in character callbacks and legacy deletion event in external mode. This keeps login on the AKR path, where `ResolveDestination` checks access to the selected location before QBox logs the character in. It also prevents the built-in creation callback from bypassing AKR's age and nationality checks.
+2. **`qbx_core/server/player.lua`** registers the separate deletion callback only in built-in mode. This preserves AKR's full-name confirmation. Keep the `DeleteCharacter` server export intact.
+
+Follow the [installation guide for both code changes](https://github.com/akrturkiye/akr_multicharacter/blob/main/README.md#installation). After QBox updates, run [check_core.lua](https://github.com/akrturkiye/akr_multicharacter/blob/main/tests/check_core.lua) again. The guards apply to character management. They require no edits to `akr_spawn`.
+
+## Installation
+
+1. Enable OneSync. Install `ox_lib`, `oxmysql`, `qbx_core`, `qbx_properties` and `illenium-appearance` from the [manifest](fxmanifest.lua) along with their dependencies. If the `players`, `playerskins` and `properties` tables exist, no additional SQL is required. The NUI runs without a build step.
+2. Extract the resource into `resources/[AKR]/akr_spawn/` with `fxmanifest.lua` directly inside it. Remove the `-main` suffix from the folder name.
+3. Complete the [akr_multicharacter installation](https://github.com/akrturkiye/akr_multicharacter/blob/main/README.md), including the two QBox guards documented there. A character resource must initiate login. Starting `akr_spawn` alone does not open the selector.
+4. Disable `qbx_spawn` and competing spawn menus. Keep FiveM's `spawnmanager` enabled. Place these entries after the dependencies in `server.cfg`. Skip them if `ensure [AKR]` already starts both resources.
 
 ```cfg
 ensure akr_spawn
 ensure akr_multicharacter
 ```
 
-QBox dosyalarını değiştirdiyseniz sunucuyu tamamen yeniden başlatın.
+Fully restart the server after modifying QBox files.
 
-## Doğma noktaları
+## Destinations
 
-[config.lua](config.lua) içindeki `spawns` listesini düzenleyin. Her satırda görünen ad ve `vec4(x, y, z, yön)` bulunur. Aşağıdaki örnek iki sabit nokta tanımlar.
+Edit `spawns` in [config.lua](config.lua). Each entry has a display label and `vec4(x, y, z, heading)`. This example defines two fixed destinations.
 
 ```lua
 return {
@@ -33,30 +42,30 @@ return {
 }
 ```
 
-Ayarlar kaynak başlarken okunur. Liste önce geçerli son konumu, ardından sabit noktaları dosyadaki sırayla ve karakterin mülklerini gösterir. Son konum bir mülkse sahiplik veya anahtar erişimi sürmelidir. Geçerli seçenek kalmadığında `qbx_core/config/shared.lua` içindeki `defaultSpawn` kullanılır.
+The resource reads settings on startup. The list starts with a valid last position, followed by fixed points in configuration order and the character's properties. A last position inside a property requires current ownership or key access. If the list is empty, the selector falls back to `defaultSpawn` in `qbx_core/config/shared.lua`.
 
-## Kullanım
+## Controls
 
-Her açılışta ilk geçerli konum seçilir. Listeye tıklayarak veya **↑ / ↓** ile işareti değiştirin. **Enter** ya da **Burada doğ** ile onaylayın. **Esc** veya **Geri** ile karakterlere dönün. Yeni karakterler haritayı atlayarak daire seçimine geçer.
+The first valid destination is selected each time. Click a row or use **↑ / ↓** to move the marker. Press **Enter** or **Burada doğ** to confirm. Press **Esc** or **Geri** to return to the character screen. New characters skip the map and go directly to apartment selection.
 
-## Karakter sistemiyle bağlantı
+## Character integration
 
-| Taraf | Çağrı | Sonuç |
+| Side | Call | Result |
 | --- | --- | --- |
-| Sunucu | `exports.akr_spawn:GetLocations(source, citizenId)` | Lisansı kontrol eder. Başarılı yanıtta `markers` listesini döndürür. |
-| İstemci | `exports.akr_spawn:OpenSelector(markers, brand)` | Harita açılırsa `true` döndürür. |
-| Sunucu | `exports.akr_spawn:ResolveDestination(source, citizenId, key)` | Seçenekleri yeniden hesaplar. Geçerli seçimde `destination` ve `resumeEditor` döndürür. |
-| İstemci | `exports.akr_spawn:Spawn(result, citizenId)` | Başarılı girişten sonra haritayı kapatıp hedefe gider. `result.created` doğruysa daire akışını başlatır. |
-| İstemci | `exports.akr_spawn:CloseSelector()` | Haritayı ve NUI odağını kapatır. |
+| Server | `exports.akr_spawn:GetLocations(source, citizenId)` | Checks the license and returns `markers` on success. |
+| Client | `exports.akr_spawn:OpenSelector(markers, brand)` | Returns `true` when the map opens. |
+| Server | `exports.akr_spawn:ResolveDestination(source, citizenId, key)` | Rebuilds the options and returns `destination` and `resumeEditor` for a valid choice. |
+| Client | `exports.akr_spawn:Spawn(result, citizenId)` | Closes the map and enters the world after successful login. A true `result.created` starts apartment selection. |
+| Client | `exports.akr_spawn:CloseSelector()` | Closes the map and releases NUI focus. |
 
-`akr_spawn:client:selected` yerel olayı seçilen `key` değerini iletir. Geri dönüldüğünde `akr_spawn:client:cancelled` çalışır. Sunucu yanıtları `ok` ve hata durumunda `error` alanlarını taşır.
+The local `akr_spawn:client:selected` event passes the chosen `key`. Going back emits `akr_spawn:client:cancelled`. Both server responses include `ok` and provide `error` on failure.
 
-Karakter kaynağı oturum kilidini, istek sınırlarını ve QBox girişini yönetir. Sunucuda oyuncunun `source` değerini kullanın. İstemciden yalnızca hedef anahtarını alın ve girişten önce `ResolveDestination` ile doğrulayın. Başarısızlıkta haritayı kapatıp karakter ekranına dönün.
+The character resource manages session locking, request limits and QBox login. Use the server's player `source`. Accept only a destination key from the client and validate it using `ResolveDestination` before login. On failure, close the map and return to character selection.
 
-## Doğrulama
+## Verification
 
-[Entegrasyon testleri](https://github.com/akrturkiye/akr_multicharacter/tree/main/tests) her iki kaynağı birlikte çalıştırır. FiveM'de farklı mülklere sahip iki karakter arasında geçiş yapın. Harita işaretini, geri dönüşü, anahtar erişimi kaldırılmış son konumu ve gerçek mülke girişi kontrol edin.
+The [integration tests](https://github.com/akrturkiye/akr_multicharacter/tree/main/tests) exercise both resources. In FiveM, switch between two characters with different properties. Check map highlighting, cancellation, a last location with revoked key access and actual property entry.
 
-## Lisans
+## License
 
-Kod ve belgeler [MIT](LICENSE) lisanslıdır. © 2026 Bigrise Technologies. Kartal Studio V logosu (`logo.png`) bu lisansın kapsamı dışındadır.
+Code and documentation are licensed under [MIT](LICENSE). © 2026 Bigrise Technologies. The Kartal Studio V logo (`logo.png`) is excluded from this license.
