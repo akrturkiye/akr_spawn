@@ -15,6 +15,10 @@ When using `akr_spawn` with `akr_multicharacter`, apply both guards in `qbx_core
 
 Follow the [installation guide for both code changes](https://github.com/akrturkiye/akr_multicharacter/blob/main/README.md#installation). After QBox updates, run [check_core.lua](https://github.com/akrturkiye/akr_multicharacter/blob/main/tests/check_core.lua) again. The guards apply to character management. They require no edits to `akr_spawn`.
 
+## Upgrading from V1.2
+
+Back up your custom settings, then install the complete V1.3 packages for both resources. Keep each resource’s Lua and web files together. The interface messages changed in this version. Restore your custom settings and restart the server. The existing QBox guards and database schema stay the same.
+
 ## Installation
 
 1. Enable OneSync. Install `ox_lib`, `oxmysql`, `qbx_core`, `qbx_properties` and `illenium-appearance` from the [manifest](fxmanifest.lua) along with their dependencies. If the `players`, `playerskins` and `properties` tables exist, no additional SQL is required. The NUI runs without a build step.
@@ -71,7 +75,7 @@ The first valid destination is selected each time. Click a row or use **↑ / �
 | --- | --- | --- |
 | Server | `exports.akr_spawn:GetLocations(source, citizenId)` | Checks the license and returns `markers` on success. |
 | Client | `exports.akr_spawn:OpenSelector(markers, brand)` | Returns `true` when the map opens. |
-| Server | `exports.akr_spawn:ResolveDestination(source, citizenId, key)` | Rebuilds the options and returns `destination` and `resumeEditor` for a valid choice. |
+| Server | `exports.akr_spawn:ResolveDestination(source, citizenId, key)` | Rechecks character ownership and access to the selected destination. Returns `destination` and `resumeEditor` for a valid choice. |
 | Client | `exports.akr_spawn:Spawn(result, citizenId)` | Closes the map and enters the world after successful login. A true `result.created` starts apartment selection. |
 | Client | `exports.akr_spawn:CloseSelector()` | Closes the map and releases NUI focus. |
 

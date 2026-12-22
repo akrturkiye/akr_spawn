@@ -1,6 +1,7 @@
 local map = require 'client.map'
 local language = require 'language'
 local session
+local sequence = 0
 local spawning = false
 local unfinishedCharacter
 
@@ -16,14 +17,23 @@ exports('CloseSelector', close)
 
 exports('OpenSelector', function(markers, brand)
     if session or spawning or type(markers) ~= 'table' or #markers == 0 then return false end
+    for i = 1, #markers do
+        local point = markers[i]
+        if type(point) ~= 'table' or type(point.key) ~= 'string' or type(point.x) ~= 'number'
+            or type(point.y) ~= 'number' then return false end
+    end
+    sequence = sequence + 1
     local current = {
         owner = GetInvokingResource(),
-        message = {type = 'open', markers = markers, brand = brand or 'Kartal Studio V'},
+        message = {type = 'open', session = sequence, index = 1, markers = markers, brand = brand or 'Kartal Studio V'},
     }
     session = current
-    if not map.open(markers) or session ~= current then
-        map.close()
-        if session == current then session = nil end
+    local ok, opened = pcall(map.open, markers, function() return session == current end)
+    if not ok or not opened then
+        if session == current then
+            map.close()
+            session = nil
+        end
         return false
     end
     current.ready = true
@@ -46,16 +56,23 @@ RegisterNUICallback('ready', function(_, cb)
 end)
 
 RegisterNUICallback('map', function(data, cb)
-    if not session or not session.ready or session.submitted then return cb(false) end
-    if data.back then
+    if not session or not session.ready or session.submitted or type(data) ~= 'table'
+        or data.session ~= session.message.session then return cb(false) end
+    if data.back == true then
         cb(true)
         close()
         TriggerEvent('akr_spawn:client:cancelled')
         return
     end
-    local marker = session.message.markers[data.index]
+    local index = data.index
+    if type(index) ~= 'number' or index % 1 ~= 0 then return cb(false) end
+    local marker = session.message.markers[index]
     if not marker then return cb(false) end
-    if not data.confirm then return cb(map.highlight(data.index)) end
+    if index ~= session.message.index then
+        if not map.highlight(index) then return cb(false) end
+        session.message.index = index
+    end
+    if data.confirm ~= true then return cb(true) end
     session.submitted = true
     cb(true)
     -- Local notification only. The server must resolve this key again before Login.
@@ -84,7 +101,8 @@ local function enterWorld(destination)
 end
 
 exports('Spawn', function(result, citizenId)
-    if spawning or not result or not result.ok then return false end
+    if spawning or type(result) ~= 'table' or not result.ok then return false end
+    if not result.created and (not result.destination or not result.destination.coords) then return false end
     close()
     spawning = true
     unfinishedCharacter = result.resumeEditor and citizenId or nil

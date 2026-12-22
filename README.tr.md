@@ -15,6 +15,10 @@ GTA V'in oyun içi haritasında son konumu, sabit doğma noktalarını ve karakt
 
 Her iki kod değişikliği için [kurulum kılavuzunu](https://github.com/akrturkiye/akr_multicharacter/blob/main/README.tr.md#kurulum) izleyin. QBox güncellemelerinden sonra [check_core.lua](https://github.com/akrturkiye/akr_multicharacter/blob/main/tests/check_core.lua) kontrolünü tekrarlayın. Korumalar karakter yönetimiyle ilgilidir. `akr_spawn` içinde ek değişiklik gerekmez.
 
+## V1.2’den güncelleme
+
+Özel ayarlarınızı yedekleyin ve iki kaynağın da V1.3 paketlerini eksiksiz kurun. Arayüz mesajları değiştiği için aynı kaynağın Lua ve web dosyalarını birlikte güncelleyin. Özel ayarlarınızı geri yükleyip sunucuyu yeniden başlatın. Mevcut QBox korumaları ve veritabanı yapısı aynı kalır.
+
 ## Kurulum
 
 1. OneSync'i etkinleştirin. [Manifestteki](fxmanifest.lua) `ox_lib`, `oxmysql`, `qbx_core`, `qbx_properties` ve `illenium-appearance` kaynaklarını ve bağımlılıklarını kurun. `players`, `playerskins` ve `properties` tabloları mevcutsa ek SQL gerekmez. NUI derleme gerektirmez.
@@ -71,7 +75,7 @@ Her açılışta ilk geçerli konum seçilir. Listeye tıklayarak veya **↑ / �
 | --- | --- | --- |
 | Sunucu | `exports.akr_spawn:GetLocations(source, citizenId)` | Lisansı kontrol eder. Başarılı yanıtta `markers` listesini döndürür. |
 | İstemci | `exports.akr_spawn:OpenSelector(markers, brand)` | Harita açılırsa `true` döndürür. |
-| Sunucu | `exports.akr_spawn:ResolveDestination(source, citizenId, key)` | Seçenekleri yeniden hesaplar. Geçerli seçimde `destination` ve `resumeEditor` döndürür. |
+| Sunucu | `exports.akr_spawn:ResolveDestination(source, citizenId, key)` | Karakter sahipliğini ve seçilen konuma erişimi yeniden doğrular. Geçerli seçimde `destination` ve `resumeEditor` döndürür. |
 | İstemci | `exports.akr_spawn:Spawn(result, citizenId)` | Başarılı girişten sonra haritayı kapatıp hedefe gider. `result.created` doğruysa daire akışını başlatır. |
 | İstemci | `exports.akr_spawn:CloseSelector()` | Haritayı ve NUI odağını kapatır. |
 
